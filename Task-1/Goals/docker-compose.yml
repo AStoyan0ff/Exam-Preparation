@@ -1,0 +1,65 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: goalsadmin
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?Set MONGO_PASSWORD}
+    volumes:
+      - data:/data/db
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --host mongodb
+          --username "$$MONGO_INITDB_ROOT_USERNAME"
+          --password "$$MONGO_INITDB_ROOT_PASSWORD"
+          --authenticationDatabase admin
+          --eval 'db.adminCommand({ ping: 1 })'
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - goals
+
+  backend:
+    image: astoyan0ff/exam-goals-backend:1.0
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    environment:
+      MONGODB_HOST: mongodb
+      MONGODB_USERNAME: goalsadmin
+      MONGODB_PASSWORD: ${MONGO_PASSWORD:?Set MONGO_PASSWORD}
+    volumes:
+      - logs:/app/logs
+      - ./frontend/src:/app/src:ro
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - goals
+
+  frontend:
+    image: astoyan0ff/exam-goals-frontend:1.1
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    stdin_open: true
+    depends_on:
+      - backend
+    networks:
+      - goals
+
+volumes:
+  data:
+    name: data
+  logs:
+    name: logs
+
+networks:
+  goals:
+    driver: bridge

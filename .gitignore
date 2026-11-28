@@ -1,0 +1,31 @@
+# Node.js
+node_modules/
+coverage/
+npm-debug.log*
+
+# .NET and Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.PublishSettings
+publish-*/
+
+# Local settings and generated logs
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+*.log
+
+# Terraform local data, plans, and private variable overrides
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+*.tfplan
+*.tfvars.local
+*.local.tfvars
+
+# Old SoftUniBazar deployment packages
+/Task-2/SoftUniBazar*.zip
